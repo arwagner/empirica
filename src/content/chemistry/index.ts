@@ -1,6 +1,7 @@
 import { bufferChallenge, neutralizationEnergy, redCabbage, titration } from './acidsAndBases'
 import { heatingCurve, hotAndColdPacks, limitingReagent, thermalDecomposition } from './energyAndAmounts'
 import type { ChemExperiment } from './helpers'
+import { makingSolutions } from './solutions'
 import { alkaliMetals, displacement, flameTests, halideTests, limewaterTest, oxygenCatalyst, reactivitySeries } from './reactions'
 
 /** First chemistry pack, roughly easiest first. */
@@ -13,6 +14,7 @@ export const chemistryExperiments: ChemExperiment[] = [
   alkaliMetals,
   limewaterTest,
   oxygenCatalyst,
+  makingSolutions,
   titration,
   neutralizationEnergy,
   reactivitySeries,
