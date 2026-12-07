@@ -28,6 +28,8 @@ export type ChemCheck =
   | { type: 'observed'; tag: string }
   | { type: 'ph' | 'temperature' | 'volume'; vessel: string; min?: number; max?: number }
   | { type: 'contains'; vessel: string; species: string; min?: number; max?: number }
+  /** Molar concentration of a dissolved species, mol/L (moles ÷ solution volume). */
+  | { type: 'concentration'; vessel: string; species: string; min?: number; max?: number }
   | { type: 'gas-evolved'; vessel: string; gas: string; minMl?: number }
   | { type: 'vessel-exists'; vessel: string }
   | { type: 'heater'; vessel: string; min?: number; max?: number }
@@ -39,6 +41,7 @@ export const ChemCheckSchema: z.ZodType<ChemCheck> = z.lazy(() =>
     z.object({ type: z.literal('observed'), tag: id }),
     z.object({ type: z.enum(['ph', 'temperature', 'volume']), vessel: id, ...range }),
     z.object({ type: z.literal('contains'), vessel: id, species: id, ...range }),
+    z.object({ type: z.literal('concentration'), vessel: id, species: id, ...range }),
     z.object({ type: z.literal('gas-evolved'), vessel: id, gas: id, minMl: z.number().optional() }),
     z.object({ type: z.literal('vessel-exists'), vessel: id }),
     z.object({ type: z.literal('heater'), vessel: id, ...range }),

@@ -505,6 +505,11 @@ function check(state: ChemState, c: ChemCheck): boolean {
       return !!state.vessels[c.vessel] && within(volumeMl(state.vessels[c.vessel]), c.min, c.max)
     case 'contains':
       return !!state.vessels[c.vessel] && within(state.vessels[c.vessel].contents[c.species] ?? 0, c.min ?? TRACE, c.max)
+    case 'concentration': {
+      const v = state.vessels[c.vessel]
+      const litres = v ? volumeMl(v) / 1000 : 0
+      return litres > 0 && within((v.contents[c.species] ?? 0) / litres, c.min, c.max)
+    }
     case 'gas-evolved':
       return !!state.vessels[c.vessel] && (state.vessels[c.vessel].evolved[c.gas] ?? 0) * MOLAR_GAS_ML >= (c.minMl ?? 0.1)
     case 'vessel-exists':

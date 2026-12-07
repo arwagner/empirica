@@ -243,3 +243,12 @@ describe('why explanations come from the engine', () => {
     }
   })
 })
+
+test('concentration check: moles of a species per litre of solution', () => {
+  const { state } = run(beaker('A', [{ reagent: 'water', amount: 100 }, { reagent: 'cuso4-5h2o', amount: 2.5 }]), [])
+  expect(E.check(state, { type: 'concentration', vessel: 'A', species: 'Cu2+', min: 0.095, max: 0.105 })).toBe(true)
+  // anhydrous formula weight by mistake: 1.6 g of the pentahydrate is only ~0.064 M
+  const wrong = run(beaker('A', [{ reagent: 'water', amount: 100 }, { reagent: 'cuso4-5h2o', amount: 1.6 }]), []).state
+  expect(E.check(wrong, { type: 'concentration', vessel: 'A', species: 'Cu2+', min: 0.095 })).toBe(false)
+  expect(E.check(state, { type: 'concentration', vessel: 'missing', species: 'Cu2+' })).toBe(false)
+})
