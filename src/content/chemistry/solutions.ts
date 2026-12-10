@@ -304,3 +304,228 @@ export const hydrateTwins: ChemExperiment = {
   ),
   variations: [{ prompt: 'Compare both beakers in the UV-vis spectrometer. Are the spectra the same?' }],
 }
+
+export const percentSaline: ChemExperiment = {
+  id: 'percent-saline',
+  domain: 'chemistry',
+  title: 'Percent solutions: saline',
+  summary: 'Make 0.9% saline by mass per volume, then find its molarity. Two ways of saying how strong a solution is.',
+  topics: ['mass concentration', 'molarity', 'percent w/v', 'lab math'],
+  difficulty: 'core',
+  minutes: 6,
+  station: 'wet-bench',
+  hazards: [],
+  setup: {
+    vessels: [
+      { id: 'saline', kind: 'beaker-250', contents: [{ reagent: 'water', amount: 100 }] },
+      { id: 'tube', kind: 'test-tube' },
+    ],
+  },
+  intro: X(
+    'Some recipes give strength as a percentage instead of molarity. Saline for drips is "0.9%". You will make it and work out what that is in moles.',
+    '% w/v = grams of solute per 100 mL of solution. 0.9% w/v = 0.9 g per 100 mL = 9 g/L. Divide g/L by molar mass to get mol/L.',
+    'Percent w/v is common for things with no single molar mass (agarose gels, BSA, detergents). For defined salts, convert to molarity: c = (g/L) / M_r.',
+  ),
+  steps: [
+    {
+      instruction: 'The "saline" beaker holds 100 mL of water. Weigh in sodium chloride (NaCl, 58.44 g/mol) to make 0.9% w/v saline.',
+      action: [add('saline', 'nacl', 0.9)],
+      check: conc('saline', 'Na+', 0.154),
+      hint: '0.9% w/v means 0.9 g in every 100 mL.',
+      observation: 'The salt dissolves; the solution stays clear.',
+      explanation: X(
+        'Percent is just grams per 100 mL, so you weighed 0.9 g.',
+        '0.9 g / 58.44 g/mol = 0.0154 mol in 0.100 L = 0.154 M, i.e. 154 mM NaCl.',
+        '"Normal saline" is about isotonic with blood: 154 mM NaCl gives ~308 mM of ions, close to plasma\'s ~290 mOsm/L.',
+      ),
+    },
+    {
+      instruction: 'Make 10 mL of half-strength (0.45%) saline in the "tube".',
+      action: [{ type: 'pour', from: 'saline', to: 'tube', amount: 5 }, add('tube', 'water', 5)],
+      check: { type: 'all', checks: [conc('tube', 'Na+', 0.077), vol('tube', 10)] },
+      hint: 'Half strength is a 1:2 dilution: half the final volume is saline.',
+      observation: 'Clear and colorless.',
+      explanation: X(
+        'Equal parts saline and water halves the strength.',
+        '5 mL of 0.9% + 5 mL water = 0.45% w/v = 77 mM.',
+        'C₁V₁ = C₂V₂ works for any concentration unit (%, g/L, M) as long as both sides use the same one.',
+      ),
+    },
+  ],
+  conclusion: X(
+    'Percent tells you grams per 100 mL. Divide by molar mass to get molarity.',
+    'g/L = % w/v × 10; mol/L = (g/L) / M_r.',
+    'You will meet "1% agarose", "5% milk" and "0.1% SDS" in molecular biology: all w/v, all this arithmetic.',
+  ),
+  variations: [{ prompt: 'What percentage is 1.0 M NaCl?', explanation: X('About 6%.', '58.44 g/L = 5.84 g per 100 mL = 5.8% w/v.', 'Multiply M by M_r for g/L, divide by 10 for %.') }],
+}
+
+export const fixingSolutions: ChemExperiment = {
+  id: 'fixing-solutions',
+  domain: 'chemistry',
+  title: 'Rescue jobs: too strong, too weak',
+  summary: 'Two copper solutions came out wrong. Work out what to add to bring each to exactly 0.10 M, without starting over.',
+  topics: ['molarity', 'dilution', 'moles', 'lab math'],
+  difficulty: 'core',
+  minutes: 8,
+  station: 'wet-bench',
+  hazards: [{ kind: 'irritant', note: 'Copper(II) sulfate is harmful if swallowed and irritates eyes: gloves and goggles' }],
+  setup: {
+    vessels: [
+      { id: 'too strong', kind: 'beaker-100', contents: [{ reagent: 'cuso4-0.5m', amount: 15 }, { reagent: 'water', amount: 35 }] },
+      { id: 'too weak', kind: 'beaker-100', contents: [{ reagent: 'cuso4-0.5m', amount: 5 }, { reagent: 'water', amount: 45 }] },
+    ],
+  },
+  intro: X(
+    'Two beakers of copper solution were meant to be 0.10 M but came out wrong. Fix each one: one needs water, the other needs more copper.',
+    '"too strong" is 50 mL of 0.15 M. "too weak" is 50 mL of 0.050 M. Fix each with the fewest additions.',
+    'Too strong: moles are fixed, so solve for the new volume (V₂ = C₁V₁ / C₂). Too weak: volume is (nearly) fixed, so solve for the missing moles and weigh them in.',
+  ),
+  steps: [
+    {
+      instruction: 'Bring "too strong" (50 mL of 0.15 M) to 0.10 M by adding water. How much?',
+      action: [add('too strong', 'water', 25)],
+      check: cu('too strong', 0.1),
+      hint: 'Moles in the beaker don\'t change. What total volume holds them at 0.10 M?',
+      observation: 'The blue pales slightly.',
+      explanation: X(
+        'Same copper, more water, weaker solution.',
+        'n = 0.15 × 0.050 = 0.0075 mol. V₂ = 0.0075 / 0.10 = 0.075 L = 75 mL total, so add 25 mL.',
+        'V₂ = C₁V₁ / C₂ gives the TOTAL volume. The common slip is adding V₂ itself (75 mL) instead of V₂ − V₁ (25 mL).',
+      ),
+    },
+    {
+      instruction: 'Bring "too weak" (50 mL of 0.050 M) to 0.10 M by weighing in blue crystals (CuSO₄·5H₂O, 249.69 g/mol). How much?',
+      action: [add('too weak', 'cuso4-5h2o', 0.624)],
+      check: cu('too weak', 0.1),
+      hint: 'How many moles should 50 mL of 0.10 M hold? How many does it hold now?',
+      observation: 'The crystals dissolve and the blue deepens.',
+      explanation: X(
+        'You topped up the copper to the amount the volume needs.',
+        'Target 0.10 × 0.050 = 0.0050 mol; present 0.0025 mol; missing 0.0025 mol × 249.69 = 0.62 g.',
+        'The crystals\' water adds ~0.2 mL, under 0.5% error. With bigger additions you would bring the volume up to the mark afterwards (that is what a volumetric flask is for).',
+      ),
+    },
+  ],
+  conclusion: X(
+    'Too strong: add water. Too weak: add more solute.',
+    'Every fix is bookkeeping on moles: n = c × V before, n = c × V after, then make up the difference.',
+    'You can\'t dilute your way up. If a solution is too weak and you can\'t add solid, mix in a stronger stock and solve for the volume.',
+  ),
+  variations: [{ prompt: 'Fix "too weak" using the 0.5 M copper sulfate bottle instead of crystals. How much do you add?', explanation: X('About 6 mL.', '0.0025 + 0.5x = 0.10 (0.050 + x) → x = 0.00625 L ≈ 6.25 mL.', 'Adding a stock changes both moles and volume, so set up one equation in x.') }],
+}
+
+export const magnesiumForPcr: ChemExperiment = {
+  id: 'magnesium-for-pcr',
+  domain: 'chemistry',
+  title: 'Magnesium for PCR: millimolar working stocks',
+  summary: 'Dilute a 0.5 M magnesium stock to the 25 mM a PCR kit supplies, then to the 2 mM inside a reaction.',
+  topics: ['millimolar', 'dilution', 'small volumes', 'lab math'],
+  difficulty: 'core',
+  minutes: 6,
+  station: 'wet-bench',
+  hazards: [],
+  setup: {
+    vessels: [
+      { id: 'mg stock', kind: 'test-tube' },
+      { id: 'reaction', kind: 'test-tube' },
+    ],
+  },
+  intro: X(
+    'The enzyme that copies DNA in PCR needs magnesium, but only a little. You will dilute a strong magnesium bottle down twice to the right amount.',
+    'PCR kits supply 25 mM MgCl₂ or MgSO₄, used at ~2 mM in the reaction. Here you make both from the 0.5 M magnesium sulfate bottle.',
+    'DNA polymerase needs Mg²⁺ at its active site; too little and it stalls, too much and it copies the wrong things. Real reactions are 50 µL (2 mM from 25 mM = 4 µL); here the volumes are scaled to mL so you can see them.',
+  ),
+  steps: [
+    {
+      instruction: 'Make 10 mL of 25 mM Mg²⁺ in "mg stock" from the 0.5 M magnesium sulfate bottle.',
+      action: [add('mg stock', 'mgso4-0.5m', 0.5), add('mg stock', 'water', 9.5)],
+      check: { type: 'all', checks: [conc('mg stock', 'Mg2+', 0.025), vol('mg stock', 10)] },
+      hint: '0.5 M = 500 mM. V₁ = 25 mM × 10 mL / 500 mM.',
+      observation: 'Clear and colorless.',
+      explanation: X(
+        'A small splash of the strong bottle, a lot of water.',
+        'V₁ = 25 × 10 / 500 = 0.5 mL, plus 9.5 mL water: a 1:20 dilution.',
+        'Shortcut: M × mL = mmol. 25 mM × 10 mL = 0.25 mmol; 0.25 mmol / 500 mM = 0.5 mL. No litres needed.',
+      ),
+    },
+    {
+      instruction: 'Make 10 mL of 2.0 mM Mg²⁺ in "reaction" from your 25 mM "mg stock".',
+      action: [{ type: 'pour', from: 'mg stock', to: 'reaction', amount: 0.8 }, add('reaction', 'water', 9.2)],
+      check: { type: 'all', checks: [conc('reaction', 'Mg2+', 0.002), vol('reaction', 10)] },
+      hint: 'V₁ = 2.0 mM × 10 mL / 25 mM.',
+      observation: 'Clear and colorless.',
+      explanation: X(
+        'Another dilution, down to what the enzyme likes.',
+        '2 × 10 / 25 = 0.8 mL of 25 mM + 9.2 mL water.',
+        'Scale down to a 50 µL PCR: 2 × 50 / 25 = 4 µL of 25 mM. The arithmetic is the same at every scale; only the pipette changes.',
+      ),
+    },
+  ],
+  conclusion: X(
+    'Two dilutions took a strong bottle down to the small amount an enzyme needs.',
+    'Keep every concentration in the same unit (mM here), and M × mL = mmol saves converting to litres.',
+    'Overall dilution 500 mM → 2 mM is 250×. Doing it in two steps keeps every transfer a measurable volume.',
+  ),
+  variations: [{ prompt: 'A protocol wants 1.5 mM Mg²⁺ in 50 µL. How many µL of 25 mM do you add?', explanation: X('3 µL.', '1.5 × 50 / 25 = 3 µL.', 'µL × mM = nmol: 75 nmol needed, 25 nmol per µL.') }],
+}
+
+export const twofoldSeries: ChemExperiment = {
+  id: 'twofold-series',
+  domain: 'chemistry',
+  title: 'A twofold dilution series',
+  summary: 'Make a 1:2 serial dilution of copper sulfate, the ladder of standards you will measure in the next lesson.',
+  topics: ['serial dilution', 'dilution', 'standards', 'lab math'],
+  difficulty: 'core',
+  minutes: 8,
+  station: 'wet-bench',
+  hazards: [{ kind: 'irritant', note: 'Copper(II) sulfate is harmful if swallowed and irritates eyes: gloves and goggles' }],
+  setup: {
+    vessels: [
+      { id: 'A', kind: 'test-tube' },
+      { id: 'B', kind: 'test-tube' },
+      { id: 'C', kind: 'test-tube' },
+    ],
+  },
+  intro: X(
+    'You will make a row of copper solutions, each half as strong as the one before. The blue fades step by step.',
+    'Tube A: 10 mL of 0.10 M from the 0.5 M bottle. Then B and C are each a 1:2 dilution of the tube before, 10 mL each.',
+    'Twofold series give evenly spaced points on a log scale, used for standard curves and for finding the dilution where a signal fits a detector\'s range. Errors compound down the chain, so pipette carefully early.',
+  ),
+  steps: [
+    {
+      instruction: 'Make 10 mL of 0.10 M copper sulfate in tube A from the 0.5 M copper sulfate bottle.',
+      action: [add('A', 'cuso4-0.5m', 2), add('A', 'water', 8)],
+      check: { type: 'all', checks: [cu('A', 0.1), vol('A', 10)] },
+      hint: 'V₁ = 0.10 × 10 / 0.5.',
+      observation: 'A clear mid-blue.',
+      explanation: X('A fifth of the bottle\'s strength.', '2 mL of 0.5 M + 8 mL water = 0.10 M: a 1:5 dilution.', 'This is the top standard of your series.'),
+    },
+    {
+      instruction: 'Make tube B half the concentration of A, 10 mL in total.',
+      action: [{ type: 'pour', from: 'A', to: 'B', amount: 5 }, add('B', 'water', 5)],
+      check: { type: 'all', checks: [cu('B', 0.05), vol('B', 10)] },
+      hint: '1:2 means 1 part in 2 total.',
+      observation: 'Paler blue than A.',
+      explanation: X('Half and half.', '5 mL of A + 5 mL water = 0.050 M. A keeps 5 mL at 0.10 M.', 'Taking from A doesn\'t change A\'s concentration, only its volume.'),
+    },
+    {
+      instruction: 'Make tube C half the concentration of B, 10 mL in total.',
+      action: [{ type: 'pour', from: 'B', to: 'C', amount: 5 }, add('C', 'water', 5)],
+      check: { type: 'all', checks: [cu('C', 0.025), vol('C', 10)] },
+      hint: 'Same move as before, from B this time.',
+      observation: 'Paler still: a light sky blue.',
+      explanation: X(
+        'Each tube is half the last.',
+        'C = 0.025 M = 25 mM. A : B : C = 4 : 2 : 1.',
+        'After k twofold steps, c = c₀ / 2ᵏ. A tenfold series would be c₀ / 10ᵏ: pick the factor that spaces your points where you need them.',
+      ),
+    },
+  ],
+  conclusion: X(
+    'Three tubes, each half as blue as the one before.',
+    'A serial dilution repeats one dilution: c after k steps = c₀ / factorᵏ.',
+    'Next lesson: put A, B and C in the UV-vis spectrometer. If absorbance halves each time too, you have found Beer–Lambert.',
+  ),
+  variations: [{ prompt: 'Add a tube D, half of C. What concentration is it, in mM?', explanation: X('12.5 mM.', '0.025 / 2 = 0.0125 M.', '0.10 / 2³.') }],
+}
